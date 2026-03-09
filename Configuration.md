@@ -33,21 +33,35 @@ config.version = 'v1'
 
 Default version for facets (unless overridden).
 
-### Custom Facet Paths
+### Default Path Convention
+
+Facera automatically derives facet group paths from the audience name. Facets sharing the same audience name across cores are merged into one API:
+
+| Audience name | Cores included    | Auto-derived path      | Resources served         |
+|---------------|-------------------|------------------------|--------------------------|
+| `public`    | payment + refund | `/api/public/v1`     | `/payments`, `/refunds`  |
+| `internal`  | payment + refund | `/api/internal/v1`       | `/payments`, `/refunds`  |
+| `support`     | payment only      | `/api/ops/v1`      | `/payments`              |
+| `claims`      | refund only       | `/api/ops/v1`       | `/refunds`               |
+
+No configuration needed for standard naming.
+
+### Custom Facet Paths (Optional)
+
+Override any path when the default doesn't fit:
 
 ```ruby
-config.facet_path :external, '/v1'
-config.facet_path :internal, '/internal/v1'
-config.facet_path :operator, '/operator/v1'
-config.facet_path :partner, '/partners/v2'
+config.facet_path :public, '/v2/checkout'
+config.facet_path :internal, '/internal/v2'
+config.facet_path :partner, '/partners/v1'
 ```
 
 **Result:**
 ```
-/api/v1                 (external)
-/api/internal/v1        (internal)
-/api/operator/v1        (operator)
-/api/partners/v2        (partner)
+/api/v2/public        (public — overridden)
+/api/internal/v2        (internal — overridden)
+/api/ops/v1         (support — auto-derived)
+/api/partners/v1        (partner — overridden)
 ```
 
 ---
@@ -57,7 +71,7 @@ config.facet_path :partner, '/partners/v2'
 ### Bearer Token
 
 ```ruby
-config.authenticate :external do |request|
+config.authenticate :public do |request|
   token = request.headers['Authorization']&.sub(/^Bearer /, '')
   user = User.find_by_token(token)
   raise Facera::UnauthorizedError unless user
@@ -67,23 +81,18 @@ end
 
 **Usage:**
 ```bash
-curl -H 'Authorization: Bearer abc123' http://localhost:9292/api/v1/payments
+curl -H 'Authorization: Bearer abc123' http://localhost:9292/api/public/v1/payments
 ```
 
 ### API Key
 
 ```ruby
-config.authenticate :external do |request|
+config.authenticate :public do |request|
   api_key = request.headers['X-API-Key']
   client = ApiClient.find_by_key(api_key)
   raise Facera::UnauthorizedError unless client
   client
 end
-```
-
-**Usage:**
-```bash
-curl -H 'X-API-Key: abc123' http://localhost:9292/api/v1/payments
 ```
 
 ### Service Token
@@ -100,31 +109,11 @@ end
 ### Admin Token
 
 ```ruby
-config.authenticate :operator do |request|
+config.authenticate :ops do |request|
   admin_token = request.headers['X-Admin-Token']
   admin = Admin.verify_token(admin_token)
   raise Facera::UnauthorizedError unless admin
   admin
-end
-```
-
-### Multiple Authentication Methods
-
-```ruby
-config.authenticate :external do |request|
-  # Try bearer token first
-  if token = request.headers['Authorization']&.sub(/^Bearer /, '')
-    user = User.find_by_token(token)
-    return user if user
-  end
-
-  # Try API key
-  if api_key = request.headers['X-API-Key']
-    client = ApiClient.find_by_key(api_key)
-    return client if client
-  end
-
-  raise Facera::UnauthorizedError
 end
 ```
 
@@ -199,14 +188,17 @@ Facera.configure do |config|
   config.base_path = '/api'
   config.version = 'v1'
 
-  # Custom facet paths
-  config.facet_path :external, '/v1'
-  config.facet_path :internal, '/internal/v1'
-  config.facet_path :operator, '/operator/v1'
-  config.facet_path :merchant, '/merchants/v1'
+  # Paths are auto-derived from audience names — no config needed for defaults:
+  #   public   -> /api/public/v1  (payment + refund resources)
+  #   internal -> /api/internal/v1    (payment + refund resources)
+  #   ops      -> /api/ops/v1   (payment resource)
+  # (above audiences cover both cores)    (refund resource)
 
-  # Authentication
-  config.authenticate :external do |request|
+  # Optional: override specific audience paths
+  # config.facet_path :public, '/v2/checkout'
+
+  # Authentication (per facet)
+  config.authenticate :public do |request|
     token = request.headers['Authorization']&.sub(/^Bearer /, '')
     User.find_by_token(token) or raise Facera::UnauthorizedError
   end
@@ -216,35 +208,19 @@ Facera.configure do |config|
     Service.verify_token(service_token) or raise Facera::UnauthorizedError
   end
 
-  config.authenticate :operator do |request|
+  config.authenticate :ops do |request|
     admin_token = request.headers['X-Admin-Token']
     Admin.verify_token(admin_token) or raise Facera::UnauthorizedError
   end
 
-  config.authenticate :merchant do |request|
-    api_key = request.headers['X-Merchant-Key']
-    Merchant.find_by_api_key(api_key) or raise Facera::UnauthorizedError
-  end
-
-  # Conditional facets
-  config.disable_facet :operator unless ENV['ENABLE_OPERATOR_API'] == 'true'
-  config.disable_facet :merchant unless FeatureFlag.enabled?(:merchant_api)
+  # Conditional facets (keyed by audience name)
+  config.disable_facet :ops unless ENV['ENABLE_OPERATOR_API'] == 'true'
+  # config.disable_facet :ops  # (already covered above)  unless ENV['ENABLE_OPERATOR_API'] == 'true'
 
   # Feature flags
   config.introspection = ENV['RACK_ENV'] != 'production'
   config.dashboard = ENV['RACK_ENV'] == 'development'
   config.generate_docs = true
-
-  # Custom error handling
-  config.error_handler do |error, facet|
-    if error.is_a?(Facera::UnauthorizedError)
-      Honeybadger.notify(error, context: { facet: facet })
-    end
-  end
-
-  # Custom logging
-  config.logger = Logger.new('log/facera.log')
-  config.log_level = :info
 end
 ```
 

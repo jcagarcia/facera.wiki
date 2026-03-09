@@ -4,19 +4,46 @@ Complete guide to defining consumer-specific API projections.
 
 ---
 
+## File Structure Convention
+
+Each core has one facets file containing all audience variants. The file is named after the core:
+
+```
+facets/
+├── payment_facets.rb    # Payment audiences: public, internal, ops
+├── refund_facets.rb     # Refund audiences:  public, internal, ops
+└── user_facets.rb       # e.g. public, internal, ops
+```
+
+Facet names are **audience names only** — the core is declared separately via `core:`. Facets sharing the same audience name across cores are automatically grouped into one API, served at `/{audience}/{version}` with each core's resources available as sub-routes.
+
+---
+
 ## Basic Structure
 
 ```ruby
-Facera.define_facet(:facet_name, core: :core_name) do
-  description "Description of this facet"
+# facets/payment_facets.rb
 
-  expose :entity_name do
+Facera.define_facet(:public, core: :payment) do
+  description "Customer-facing payments API"
+
+  expose :payment do
     # field visibility
   end
 
-  allow_capabilities :capability1, :capability2
+  allow_capabilities :create_payment, :get_payment
 
   # additional options
+end
+
+Facera.define_facet(:internal, core: :payment) do
+  description "Service-to-service API"
+  # ...
+end
+
+Facera.define_facet(:ops, core: :payment) do
+  description "Admin API for operators"
+  # ...
 end
 ```
 
@@ -163,7 +190,7 @@ end
 
 Control error verbosity for different consumers.
 
-### Minimal (External APIs)
+### Minimal (Customer-facing)
 
 ```ruby
 error_verbosity :minimal
@@ -220,7 +247,7 @@ Returns:
 ### Description
 
 ```ruby
-description "Public API for external clients"
+description "Customer-facing payments API"
 ```
 
 ### Format
@@ -260,176 +287,130 @@ require_authentication method: :api_key, header: 'X-API-Key'
 
 ## Complete Examples
 
-### External Facet (Public API)
+### payment_facets.rb — Complete Example
 
 ```ruby
-Facera.define_facet(:external, core: :payment) do
-  description "Public API for external clients"
+# facets/payment_facets.rb
+
+# Public — customer-facing, limited fields
+# Groups with public (refund) -> /public/v1 serves /payments + /refunds
+Facera.define_facet(:public, core: :payment) do
+  description "Customer-facing payments API"
 
   expose :payment do
-    # Limited fields only
     fields :id, :amount, :currency, :status
 
-    # User-friendly computed field
-    computed :display_amount do |payment|
-      "#{payment.currency} #{payment.amount}"
+    computed :display_amount do
+      "#{currency} #{amount}"
     end
   end
 
-  # Only safe operations
   allow_capabilities :create_payment, :get_payment, :list_payments
 
-  # Minimal errors
   error_verbosity :minimal
-
-  # Rate limiting
   rate_limit requests: 1000, per: :hour
-
-  # Authentication required
-  require_authentication method: :bearer_token
 end
-```
 
-### Internal Facet (Service-to-Service)
-
-```ruby
+# Internal — service-to-service, full access
+# Groups with internal (refund) -> /internal/v1 serves /payments + /refunds
 Facera.define_facet(:internal, core: :payment) do
   description "Service-to-service API"
 
   expose :payment do
-    # All fields
     fields :all
 
-    # Technical computed fields
-    computed :processing_time do |payment|
-      Time.now - payment.created_at
+    computed :processing_time do
+      Time.now - created_at
     end
 
-    computed :days_since_creation do |payment|
-      ((Time.now - payment.created_at) / 1.day).to_i
+    computed :days_since_creation do
+      ((Time.now - created_at) / 1.day).to_i
     end
   end
 
-  # All capabilities available
   allow_capabilities :all
 
-  # Detailed errors for debugging
   error_verbosity :detailed
-
-  # Service authentication
-  require_authentication method: :service_token, header: 'X-Service-Token'
+  audit_all_operations user: :system
 end
-```
 
-### Merchant Facet (Scoped Access)
-
-```ruby
-Facera.define_facet(:merchant, core: :payment) do
-  description "API for merchant dashboard"
-
-  expose :payment do
-    fields :id, :amount, :currency, :status, :customer_id, :created_at
-    hide :merchant_id  # Don't expose own ID
-
-    computed :customer_name do |payment|
-      Customer.find(payment.customer_id).name
-    end
-  end
-
-  # Basic operations
-  allow_capabilities :create_payment, :get_payment, :list_payments, :cancel_payment
-  deny_capabilities :refund_payment  # Only operators can refund
-
-  # Automatic filtering by merchant
-  scope :list_payments do |query|
-    query.where(merchant_id: current_merchant.id)
-  end
-
-  scope :get_payment do |payment|
-    payment if payment.merchant_id == current_merchant.id
-  end
-
-  scope :cancel_payment do |payment|
-    raise Facera::UnauthorizedError unless payment.merchant_id == current_merchant.id
-    payment
-  end
-
-  error_verbosity :structured
-  rate_limit requests: 5000, per: :hour
-  audit_all_operations user: :current_merchant
-end
-```
-
-### Operator Facet (Admin)
-
-```ruby
-Facera.define_facet(:operator, core: :payment) do
+# Ops — admin, full visibility with audit
+# /ops/v1 serves /payments + /refunds (both ops facets merge here)
+Facera.define_facet(:ops, core: :payment) do
   description "Admin API for operators"
 
   expose :payment do
-    # Everything including internal fields
     fields :all
 
-    # Admin-specific computed fields
-    computed :audit_trail do |payment|
-      PaymentAudit.where(payment_id: payment.id).to_a
+    computed :customer_name do
+      "Customer #{customer_id[0..7]}"
     end
 
-    computed :risk_score do |payment|
-      FraudDetection.score_for(payment)
+    computed :time_in_current_state do
+      created_at ? (Time.now - created_at).to_i : 0
     end
   end
 
-  # All capabilities
   allow_capabilities :all
 
-  # Full error details
   error_verbosity :structured
-
-  # Log everything
-  audit_all_operations user: :admin_user, ip: :remote_ip, action: :admin_action
-
-  # Admin authentication
-  require_authentication method: :admin_token
+  audit_all_operations user: :current_operator
 end
 ```
 
-### Agent Facet (Machine-Readable)
+### refund_facets.rb — Another Core
 
 ```ruby
-Facera.define_facet(:agent, core: :payment) do
-  description "Machine-readable API for AI agents"
+# facets/refund_facets.rb
 
-  expose :payment do
-    # Semantic fields only
-    fields :id, :amount, :currency, :status, :created_at
+# Public audience — merges with public (payment) under /public/v1
+Facera.define_facet(:public, core: :refund) do
+  description "Public API — refund requests and tracking"
 
-    # Machine-readable metadata
-    computed :state_transitions do |payment|
-      {
-        current: payment.status,
-        available: available_transitions_for(payment),
-        history: payment.status_history
-      }
-    end
+  expose :refund do
+    fields :id, :payment_id, :amount, :currency, :status, :reason, :created_at
+    hide :customer_id, :notes, :rejection_reason
+  end
 
-    computed :capabilities do |payment|
-      available_capabilities_for(payment)
+  allow_capabilities :create_refund, :get_refund, :list_refunds
+  deny_capabilities :approve_refund, :reject_refund, :process_refund
+
+  error_verbosity :minimal
+end
+
+# Internal audience — merges with internal (payment) under /internal/v1
+Facera.define_facet(:internal, core: :refund) do
+  description "Internal service-to-service API"
+
+  expose :refund do
+    fields :all
+
+    computed :days_pending do
+      status == :pending ? ((Time.now - created_at) / 86400.0).round(1) : 0
     end
   end
 
-  # All reads and standard actions
-  allow_capabilities :get_payment, :list_payments, :confirm_payment, :cancel_payment
-  deny_capabilities :refund_payment  # Requires human approval
+  allow_capabilities :all
+  error_verbosity :detailed
+end
 
-  # Structured errors for parsing
-  error_verbosity :structured
+# Ops audience — merges with ops (payment) under /ops/v1
+Facera.define_facet(:ops, core: :refund) do
+  description "Operator and support agent refunds API"
 
-  # High rate limit for agents
-  rate_limit requests: 10000, per: :hour
+  expose :refund do
+    fields :all
 
-  # Agent authentication
-  require_authentication method: :api_key
+    computed :linked_payment do
+      "Payment #{payment_id[0..7]}"
+    end
+  end
+
+  allow_capabilities :all
+  deny_capabilities :create_refund
+
+  error_verbosity :detailed
+  audit_all_operations user: :current_operator
 end
 ```
 
@@ -437,14 +418,17 @@ end
 
 ## Best Practices
 
-### 1. Name Facets by Consumer
+### 1. Name Facets as Audience Names Only
 
 ```ruby
-# ✅ Good - clear consumer
-:external, :internal, :merchant, :operator, :agent
+# ✅ Good - audience name only; core is declared via core: argument
+Facera.define_facet(:public, core: :payment)
+Facera.define_facet(:public, core: :refund)   # merges into same /public/v1 API
+Facera.define_facet(:internal,   core: :payment)
+Facera.define_facet(:ops,   core: :refund)
 
-# ❌ Bad - implementation detail
-:v1, :v2, :api_a, :api_b
+# ❌ Bad - redundant core prefix; the core: argument already provides that
+Facera.define_facet(:payment_checkout, core: :payment)
 ```
 
 ### 2. Start Restrictive

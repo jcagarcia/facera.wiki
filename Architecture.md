@@ -56,10 +56,15 @@ All facets share core logic:
 ┌─────────────────────────────────────────────────────────────┐
 │                         Your Code                            │
 ├─────────────────────────────────────────────────────────────┤
-│  cores/                  facets/                            │
-│  ├── payment_core.rb     ├── external_facet.rb              │
-│  └── user_core.rb        ├── internal_facet.rb              │
-│                          └── operator_facet.rb              │
+│  cores/                   facets/                           │
+│  ├── payment_core.rb      ├── payment_facets.rb             │
+│  └── refund_core.rb       │     payment_checkout            │
+│                           │     payment_ledger            │
+│  adapters/                │     payment_support            │
+│  ├── payment_adapter.rb   └── refund_facets.rb              │
+│  └── refund_adapter.rb          refund_checkout             │
+│                                 refund_ledger             │
+│                                 refund_claims             │
 └─────────────────────────────────────────────────────────────┘
                            ↓
 ┌─────────────────────────────────────────────────────────────┐
@@ -71,10 +76,14 @@ All facets share core logic:
 ┌─────────────────────────────────────────────────────────────┐
 │                    Generated REST APIs                       │
 ├─────────────────────────────────────────────────────────────┤
-│  /api/v1              - External API                        │
-│  /api/internal/v1     - Internal API                        │
-│  /api/operator/v1     - Operator API                        │
-│  /api/facera          - Introspection                       │
+│  /api/checkout/v1/payments     - payment_checkout           │
+│  /api/ledger/v1/payments       - payment_ledger           │
+│  /api/support/v1/payments      - payment_support           │
+│  /api/checkout/v1/refunds      - refund_checkout            │
+│  /api/ledger/v1/refunds        - refund_ledger            │
+│  /api/claims/v1/refunds        - refund_claims            │
+│  /api/facera               - Introspection                  │
+│  /facera                   - Dashboard (optional)           │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -158,18 +167,27 @@ end
 **Location:** `lib/facera/facet.rb`
 
 **Components:**
-- `Facet` - Container for projections
+- `Facet` - Container for projections (one core, one audience)
 - `FieldVisibility` - Control exposed fields
 - `CapabilityAccess` - Control allowed capabilities
 
+**Naming convention:** `{core_name}_{audience}` — Facera uses this to auto-derive mount paths.
+
 **Example:**
 ```ruby
-Facera.define_facet(:external, core: :payment) do
+# facets/payment_facets.rb
+Facera.define_facet(:payment_checkout, core: :payment) do
   expose :payment do
     fields :id, :amount
   end
-
   allow_capabilities :create_payment
+end
+
+Facera.define_facet(:payment_ledger, core: :payment) do
+  expose :payment do
+    fields :all
+  end
+  allow_capabilities :all
 end
 ```
 

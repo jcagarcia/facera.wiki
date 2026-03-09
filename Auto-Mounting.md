@@ -19,16 +19,23 @@ Facera automatically discovers and mounts all cores and facets with **zero confi
 
 ### Standard Structure
 
+One facets file per core, each file containing all audience variants for that core:
+
 ```
 your_app/
 ├── cores/
 │   ├── payment_core.rb
-│   └── user_core.rb
+│   └── refund_core.rb
+├── adapters/
+│   ├── payment_adapter.rb
+│   └── refund_adapter.rb
 └── facets/
-    ├── external_facet.rb
-    ├── internal_facet.rb
-    └── operator_facet.rb
+    ├── payment_facets.rb    # defines public, internal, ops  (core: :payment)
+    └── refund_facets.rb     # defines public, internal, ops   (core: :refund)
 ```
+
+Facets sharing the same audience name across cores are automatically grouped into one mounted API:
+- `public (payment)` + `public (refund)` → `/public/v1` with `/payments` and `/refunds` resources
 
 ### Rails Structure
 
@@ -37,11 +44,13 @@ your_app/
 ├── app/
 │   ├── cores/
 │   │   ├── payment_core.rb
-│   │   └── user_core.rb
+│   │   └── refund_core.rb
+│   ├── adapters/
+│   │   ├── payment_adapter.rb
+│   │   └── refund_adapter.rb
 │   └── facets/
-│       ├── external_facet.rb
-│       ├── internal_facet.rb
-│       └── operator_facet.rb
+│       ├── payment_facets.rb
+│       └── refund_facets.rb
 ```
 
 ### Lib Structure
@@ -51,8 +60,10 @@ your_app/
 ├── lib/
 │   ├── cores/
 │   │   └── payment_core.rb
+│   ├── adapters/
+│   │   └── payment_adapter.rb
 │   └── facets/
-│       └── external_facet.rb
+│       └── payment_facets.rb
 ```
 
 ---
@@ -123,20 +134,24 @@ When `auto_mount!` runs, you'll see:
 ================================================================================
 📦 Loading cores...
   ✓ payment_core
-  ✓ user_core
+  ✓ refund_core
+🔌 Loading adapters...
+  ✓ payment_adapter -> linked to :payment core
+  ✓ refund_adapter  -> linked to :refund core
 🎭 Loading facets...
-  ✓ external_facet
-  ✓ internal_facet
-  ✓ operator_facet
+  ✓ payment_facets
+  ✓ refund_facets
 
 📊 Found:
   Cores: 2
-  Facets: 3
+  Adapters: 2
+  Facets: 6
 
 🚀 Mounting facets:
-  ✓ external        → /api/v1                   (4 endpoints)
-  ✓ internal        → /api/internal/v1          (8 endpoints)
-  ✓ operator        → /api/operator/v1          (8 endpoints)
+  ✓ public      → /api/public/v1               (6 endpoints, cores: payment, refund)
+  ✓ internal    → /api/internal/v1             (11 endpoints, cores: payment, refund)
+  ✓ ops         → /api/ops/v1                  (10 endpoints, cores: payment, refund)
+  
 
 📚 Introspection API:
   ✓ Mounted at /api/facera
@@ -146,7 +161,7 @@ When `auto_mount!` runs, you'll see:
   • /api/facera/openapi - OpenAPI specs
 
 ================================================================================
-✨ Facera ready! 3 facets mounted
+✨ Facera ready! 6 facets mounted
 ================================================================================
 ```
 
@@ -190,11 +205,13 @@ For each facet:
 
 ### 6. Mount at Paths
 
-Mounts each API at its configured path:
-- External: `/api/v1`
-- Internal: `/api/internal/v1`
-- Operator: `/api/operator/v1`
-- Introspection: `/api/facera`
+Paths are derived from the audience name. Facets sharing an audience name are grouped into one API:
+- `public` (payment + refund) → `/api/public/v1` — serves `/payments` and `/refunds`
+- `internal` (payment + refund) → `/api/internal/v1`   — serves `/payments` and `/refunds`
+- `ops`     (payment + refund)     → `/api/ops/v1`  — serves `/payments`
+- 
+- Introspection                 → `/api/facera`
+- Dashboard                     → `/facera` (if `config.dashboard = true`)
 
 ---
 
@@ -209,13 +226,15 @@ Facera.configure do |config|
 end
 ```
 
-### Custom Paths
+### Custom Paths (Optional)
+
+By default, paths are auto-derived from the facet name. Override only when needed:
 
 ```ruby
 Facera.configure do |config|
-  config.facet_path :external, '/v1'
-  config.facet_path :internal, '/internal/v1'
-  config.facet_path :operator, '/operator/v1'
+  # Override specific facets — all others keep their auto-derived paths
+  config.facet_path :checkout, '/v2/checkout'
+  config.facet_path :ledger, '/internal/v1'
 end
 ```
 
@@ -314,9 +333,10 @@ run app
 payment_api/
 ├── cores/
 │   └── payment_core.rb
+├── adapters/
+│   └── payment_adapter.rb
 ├── facets/
-│   ├── external_facet.rb
-│   └── internal_facet.rb
+│   └── payment_facets.rb         # defines checkout, ledger  (core: :payment)
 ├── config/
 │   └── facera.rb
 ├── config.ru
@@ -325,12 +345,15 @@ payment_api/
 
 ### config/facera.rb
 
+Paths are optional — Facera derives them automatically:
+
 ```ruby
 Facera.configure do |config|
   config.base_path = '/api'
   config.version = 'v1'
-  config.facet_path :external, '/v1'
-  config.facet_path :internal, '/internal/v1'
+  # No facet_path config needed — derived from audience names:
+  #   checkout -> /api/public/v1  (with /payments resource)
+  #   ledger   -> /api/internal/v1    (with /payments resource)
 end
 ```
 
@@ -359,13 +382,15 @@ rackup -p 9292
 ### Result
 
 ```
-GET  /api/v1/health
-POST /api/v1/payments
-GET  /api/v1/payments/:id
+GET  /api/public/v1/health
+POST /api/public/v1/payments
+GET  /api/public/v1/payments/:id
+GET  /api/public/v1/payments
 
 GET  /api/internal/v1/health
 POST /api/internal/v1/payments
 GET  /api/internal/v1/payments/:id
+GET  /api/internal/v1/payments
 POST /api/internal/v1/payments/:id/confirm
 
 GET  /api/facera/introspect
@@ -386,26 +411,28 @@ GET  /api/facera/openapi
 ❌ random_folder/cores/
 ```
 
-### 2. One Definition Per File
+### 2. One Facets File Per Core
 
 ```ruby
-# ✅ cores/payment_core.rb
-Facera.define_core(:payment) do
-  # ...
-end
+# ✅ facets/payment_facets.rb — all payment audiences in one file
+Facera.define_facet(:public,   core: :payment) { }
+Facera.define_facet(:internal, core: :payment) { }
+Facera.define_facet(:ops,      core: :payment) { }
 
-# ❌ cores/all_cores.rb
-Facera.define_core(:payment) { }
-Facera.define_core(:user) { }
+# ✅ facets/refund_facets.rb — same audience names, different core
+Facera.define_facet(:public,   core: :refund) { }  # merges with payment's checkout
+Facera.define_facet(:internal, core: :refund) { }  # merges with payment's ledger
+Facera.define_facet(:ops,      core: :refund) { }
 ```
 
-### 3. Name Files Consistently
+### 3. Name Files and Facets Consistently
 
 ```
-✅ payment_core.rb -> define_core(:payment)
-✅ external_facet.rb -> define_facet(:external)
-❌ payment.rb -> define_core(:payment)
-❌ api.rb -> define_facet(:external)
+✅ payment_core.rb     -> define_core(:payment)
+✅ payment_facets.rb   -> define_facet(:public, core: :payment)
+                          define_facet(:internal, core: :payment)
+✅ refund_facets.rb    -> define_facet(:public, core: :refund)
+                          define_facet(:ops, core: :refund)
 ```
 
 ### 4. Configure Before Mounting
