@@ -182,6 +182,73 @@ end
 ruby examples/04_auto_mounting.rb
 ```
 
+### 05_adapters.rb
+
+Implementing business logic with adapters and execute blocks:
+
+```ruby
+require_relative '../lib/facera'
+
+# Example 1: Inline execution blocks (simple logic)
+Facera.define_core(:counter) do
+  entity :counter do
+    attribute :id, :uuid
+    attribute :count, :integer
+  end
+
+  capability :increment, type: :action do
+    entity :counter
+    requires :id
+
+    execute do |params|
+      { id: params[:id], count: 42, incremented_at: Time.now }
+    end
+  end
+end
+
+# Example 2: Adapter pattern (complex logic)
+Facera.define_core(:blog) do
+  entity :post do
+    attribute :id, :uuid
+    attribute :title, :string
+    attribute :status, :enum, values: [:draft, :published]
+  end
+
+  capability :create_post, type: :create do
+    entity :post
+    requires :title
+  end
+
+  capability :publish_post, type: :action do
+    entity :post
+    requires :id
+    precondition { status == :draft }
+    transitions_to :published
+  end
+end
+
+class BlogAdapter
+  include Facera::Adapter
+
+  def create_post(params)
+    { id: SecureRandom.uuid, title: params[:title], status: :draft }
+  end
+
+  def publish_post(params)
+    post = { id: params[:id], status: :published, published_at: Time.now }
+    puts "Published: #{post[:title]}"
+    post
+  end
+end
+
+Facera::AdapterRegistry.register(:blog, BlogAdapter)
+```
+
+**Run:**
+```bash
+ruby examples/05_adapters.rb
+```
+
 ---
 
 ## Runnable Server
@@ -194,6 +261,8 @@ Complete working server in `examples/server/`.
 examples/server/
 ├── cores/
 │   └── payment_core.rb
+├── adapters/
+│   └── payment_adapter.rb
 ├── facets/
 │   ├── external_facet.rb
 │   ├── internal_facet.rb

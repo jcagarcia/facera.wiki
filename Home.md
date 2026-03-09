@@ -48,6 +48,13 @@ Learn the core concepts and how to use them:
   - Error handling
   - Complete examples
 
+- **[Implementing Business Logic](https://github.com/jcagarcia/facera/wiki/Implementing-Business-Logic)** - Implement capabilities
+  - Adapter pattern (recommended)
+  - Inline execute blocks
+  - Auto-discovery
+  - Testing adapters
+  - Working with ActiveRecord
+
 ### Features
 
 Explore Facera's powerful features:
@@ -180,6 +187,7 @@ end
 - [Create entities and capabilities](https://github.com/jcagarcia/facera/wiki/Defining-Cores)
 - [Add business rules and invariants](https://github.com/jcagarcia/facera/wiki/Defining-Cores#invariants)
 - [Define state transitions](https://github.com/jcagarcia/facera/wiki/Defining-Cores#action-state-transitions)
+- [Implement business logic](https://github.com/jcagarcia/facera/wiki/Implementing-Business-Logic)
 
 **Create APIs:**
 - [Define facets for different consumers](https://github.com/jcagarcia/facera/wiki/Defining-Facets)
