@@ -420,6 +420,6 @@ end
 
 ## Next Steps
 
-- [Introspection](Introspection.md) - Runtime introspection and OpenAPI
-- [Deployment](Deployment.md) - Production deployment guides
-- [Examples](Examples.md) - Complete working examples
+- [Introspection](https://github.com/jcagarcia/facera/wiki/Introspection) - Runtime introspection and OpenAPI
+- [Deployment](https://github.com/jcagarcia/facera/wiki/Deployment) - Production deployment guides
+- [Examples](https://github.com/jcagarcia/facera/wiki/Examples) - Complete working examples

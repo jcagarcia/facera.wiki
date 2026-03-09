@@ -426,6 +426,6 @@ require_relative 'config/facera'  # Too late!
 
 ## Next Steps
 
-- [Configuration](Configuration.md) - Authentication, paths, feature flags
-- [Introspection](Introspection.md) - Explore mounted APIs at runtime
-- [Examples](Examples.md) - Complete working examples
+- [Configuration](https://github.com/jcagarcia/facera/wiki/Configuration) - Authentication, paths, feature flags
+- [Introspection](https://github.com/jcagarcia/facera/wiki/Introspection) - Explore mounted APIs at runtime
+- [Examples](https://github.com/jcagarcia/facera/wiki/Examples) - Complete working examples

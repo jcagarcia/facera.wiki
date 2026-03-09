@@ -418,6 +418,6 @@ end
 
 ## Next Steps
 
-- [Auto-Mounting](Auto-Mounting.md) - How APIs are discovered and mounted
-- [Configuration](Configuration.md) - Customize paths and authentication
-- [Introspection](Introspection.md) - Explore generated APIs at runtime
+- [Auto-Mounting](https://github.com/jcagarcia/facera/wiki/Auto-Mounting) - How APIs are discovered and mounted
+- [Configuration](https://github.com/jcagarcia/facera/wiki/Configuration) - Customize paths and authentication
+- [Introspection](https://github.com/jcagarcia/facera/wiki/Introspection) - Explore generated APIs at runtime

@@ -518,5 +518,5 @@ end
 
 ## Next Steps
 
-- [Architecture](Architecture.md) - Understand the framework
-- [Contributing](Contributing.md) - Contribute to Facera
+- [Architecture](https://github.com/jcagarcia/facera/wiki/Architecture) - Understand the framework
+- [Contributing](https://github.com/jcagarcia/facera/wiki/Contributing) - Contribute to Facera

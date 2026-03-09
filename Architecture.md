@@ -541,5 +541,5 @@ allow_capabilities :create, :read  # Deny write/delete
 
 ## Next Steps
 
-- [Examples](Examples.md) - See it in action
-- [Contributing](Contributing.md) - Contribute to Facera
+- [Examples](https://github.com/jcagarcia/facera/wiki/Examples) - See it in action
+- [Contributing](https://github.com/jcagarcia/facera/wiki/Contributing) - Contribute to Facera

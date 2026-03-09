@@ -18,9 +18,9 @@ Facera is a Ruby framework that lets you:
 
 New to Facera? Start here:
 
-1. **[Quick Start](../README.md#quick-start)** - Get up and running in 5 minutes
-2. **[Core Concepts](Core-Concepts.md)** - Understand cores and facets
-3. **[Examples](Examples.md)** - See complete working examples
+1. **[Quick Start](https://github.com/jcagarcia/facera#quick-start)** - Get up and running in 5 minutes
+2. **[Core Concepts](https://github.com/jcagarcia/facera/wiki/Core-Concepts)** - Understand cores and facets
+3. **[Examples](https://github.com/jcagarcia/facera/wiki/Examples)** - See complete working examples
 
 ---
 
@@ -30,18 +30,18 @@ New to Facera? Start here:
 
 Learn the core concepts and how to use them:
 
-- **[Core Concepts](Core-Concepts.md)** - Understanding the facet model
+- **[Core Concepts](https://github.com/jcagarcia/facera/wiki/Core-Concepts)** - Understanding the facet model
   - What are cores and facets?
   - Why this architecture?
   - Design principles
 
-- **[Defining Cores](Defining-Cores.md)** - Define your domain model
+- **[Defining Cores](https://github.com/jcagarcia/facera/wiki/Defining-Cores)** - Define your domain model
   - Entities and attributes
   - Capabilities (create, get, list, actions)
   - Invariants and business rules
   - Complete examples
 
-- **[Defining Facets](Defining-Facets.md)** - Create consumer-specific views
+- **[Defining Facets](https://github.com/jcagarcia/facera/wiki/Defining-Facets)** - Create consumer-specific views
   - Field visibility control
   - Capability access control
   - Computed fields
@@ -52,26 +52,26 @@ Learn the core concepts and how to use them:
 
 Explore Facera's powerful features:
 
-- **[API Generation](API-Generation.md)** - Auto-generated REST APIs
+- **[API Generation](https://github.com/jcagarcia/facera/wiki/API-Generation)** - Auto-generated REST APIs
   - Generated endpoints
   - Request/response formats
   - HTTP status codes
   - Query parameters
 
-- **[Auto-Mounting](Auto-Mounting.md)** - Zero-config discovery
+- **[Auto-Mounting](https://github.com/jcagarcia/facera/wiki/Auto-Mounting)** - Zero-config discovery
   - Convention over configuration
   - Directory structure
   - Framework integration (Rails, Sinatra, Rack)
   - Startup process
 
-- **[Configuration](Configuration.md)** - Customize your setup
+- **[Configuration](https://github.com/jcagarcia/facera/wiki/Configuration)** - Customize your setup
   - Path configuration
   - Authentication strategies
   - Conditional facets
   - Feature flags
   - Environment-specific config
 
-- **[Introspection](Introspection.md)** - Explore APIs at runtime
+- **[Introspection](https://github.com/jcagarcia/facera/wiki/Introspection)** - Explore APIs at runtime
   - Introspection API endpoints
   - OpenAPI generation
   - Programmatic access
@@ -81,20 +81,20 @@ Explore Facera's powerful features:
 
 Take your knowledge further:
 
-- **[Examples](Examples.md)** - Complete working examples
+- **[Examples](https://github.com/jcagarcia/facera/wiki/Examples)** - Complete working examples
   - Phase examples (01-04)
   - Runnable server
   - Testing examples
   - Real-world scenarios
 
-- **[Deployment](Deployment.md)** - Production deployment
+- **[Deployment](https://github.com/jcagarcia/facera/wiki/Deployment)** - Production deployment
   - Web servers (Puma, Unicorn)
   - Docker & Docker Compose
   - Kubernetes
   - AWS, Heroku
   - Monitoring & security
 
-- **[Architecture](Architecture.md)** - Internal design
+- **[Architecture](https://github.com/jcagarcia/facera/wiki/Architecture)** - Internal design
   - Design principles
   - System architecture
   - Core components
@@ -105,7 +105,7 @@ Take your knowledge further:
 
 Help make Facera better:
 
-- **[Contributing](Contributing.md)** - Contribution guidelines
+- **[Contributing](https://github.com/jcagarcia/facera/wiki/Contributing)** - Contribution guidelines
   - Development workflow
   - Code style
   - Testing requirements
@@ -154,10 +154,10 @@ end
 
 ### Links
 
-- [GitHub Repository](https://github.com/yourusername/facera)
+- [GitHub Repository](https://github.com/jcagarcia/facera)
 - [RubyGems Page](https://rubygems.org/gems/facera)
-- [Issue Tracker](https://github.com/yourusername/facera/issues)
-- [Discussions](https://github.com/yourusername/facera/discussions)
+- [Issue Tracker](https://github.com/jcagarcia/facera/issues)
+- [Discussions](https://github.com/jcagarcia/facera/discussions)
 
 ### External Documentation
 
@@ -172,42 +172,42 @@ end
 ### I want to...
 
 **Learn the basics:**
-- [Understand what Facera is](Core-Concepts.md)
-- [See working examples](Examples.md)
-- [Get started quickly](../README.md#quick-start)
+- [Understand what Facera is](https://github.com/jcagarcia/facera/wiki/Core-Concepts)
+- [See working examples](https://github.com/jcagarcia/facera/wiki/Examples)
+- [Get started quickly](https://github.com/jcagarcia/facera#quick-start)
 
 **Define my domain:**
-- [Create entities and capabilities](Defining-Cores.md)
-- [Add business rules and invariants](Defining-Cores.md#invariants)
-- [Define state transitions](Defining-Cores.md#action-state-transitions)
+- [Create entities and capabilities](https://github.com/jcagarcia/facera/wiki/Defining-Cores)
+- [Add business rules and invariants](https://github.com/jcagarcia/facera/wiki/Defining-Cores#invariants)
+- [Define state transitions](https://github.com/jcagarcia/facera/wiki/Defining-Cores#action-state-transitions)
 
 **Create APIs:**
-- [Define facets for different consumers](Defining-Facets.md)
-- [Control field visibility](Defining-Facets.md#field-visibility)
-- [Control capability access](Defining-Facets.md#capability-access-control)
-- [Add computed fields](Defining-Facets.md#computed-fields)
+- [Define facets for different consumers](https://github.com/jcagarcia/facera/wiki/Defining-Facets)
+- [Control field visibility](https://github.com/jcagarcia/facera/wiki/Defining-Facets#field-visibility)
+- [Control capability access](https://github.com/jcagarcia/facera/wiki/Defining-Facets#capability-access-control)
+- [Add computed fields](https://github.com/jcagarcia/facera/wiki/Defining-Facets#computed-fields)
 
 **Configure my app:**
-- [Set up authentication](Configuration.md#authentication)
-- [Configure paths](Configuration.md#path-configuration)
-- [Enable/disable features](Configuration.md#feature-flags)
-- [Environment-specific config](Configuration.md#environment-specific-configuration)
+- [Set up authentication](https://github.com/jcagarcia/facera/wiki/Configuration#authentication)
+- [Configure paths](https://github.com/jcagarcia/facera/wiki/Configuration#path-configuration)
+- [Enable/disable features](https://github.com/jcagarcia/facera/wiki/Configuration#feature-flags)
+- [Environment-specific config](https://github.com/jcagarcia/facera/wiki/Configuration#environment-specific-configuration)
 
 **Deploy to production:**
-- [Run with Puma/Unicorn](Deployment.md#web-servers)
-- [Deploy with Docker](Deployment.md#docker)
-- [Deploy to Kubernetes](Deployment.md#kubernetes)
-- [Deploy to AWS/Heroku](Deployment.md#aws)
+- [Run with Puma/Unicorn](https://github.com/jcagarcia/facera/wiki/Deployment#web-servers)
+- [Deploy with Docker](https://github.com/jcagarcia/facera/wiki/Deployment#docker)
+- [Deploy to Kubernetes](https://github.com/jcagarcia/facera/wiki/Deployment#kubernetes)
+- [Deploy to AWS/Heroku](https://github.com/jcagarcia/facera/wiki/Deployment#aws)
 
 **Explore my APIs:**
-- [Use introspection endpoints](Introspection.md#introspection-api)
-- [Generate OpenAPI specs](Introspection.md#openapi-generation)
-- [Inspect programmatically](Introspection.md#programmatic-introspection)
+- [Use introspection endpoints](https://github.com/jcagarcia/facera/wiki/Introspection#introspection-api)
+- [Generate OpenAPI specs](https://github.com/jcagarcia/facera/wiki/Introspection#openapi-generation)
+- [Inspect programmatically](https://github.com/jcagarcia/facera/wiki/Introspection#programmatic-introspection)
 
 **Contribute:**
-- [Set up development environment](Contributing.md#development-setup)
-- [Submit a pull request](Contributing.md#pull-request-guidelines)
-- [Report a bug](Contributing.md#areas-to-contribute)
+- [Set up development environment](https://github.com/jcagarcia/facera/wiki/Contributing#development-setup)
+- [Submit a pull request](https://github.com/jcagarcia/facera/wiki/Contributing#pull-request-guidelines)
+- [Report a bug](https://github.com/jcagarcia/facera/wiki/Contributing#areas-to-contribute)
 
 ---
 
@@ -216,15 +216,14 @@ end
 Need help?
 
 - 📚 Read the [documentation](#documentation)
-- 💬 Ask in [Discussions](https://github.com/yourusername/facera/discussions)
-- 🐛 Report bugs in [Issues](https://github.com/yourusername/facera/issues)
-- 📧 Email: your-email@example.com
+- 💬 Ask in [Discussions](https://github.com/jcagarcia/facera/discussions)
+- 🐛 Report bugs in [Issues](https://github.com/jcagarcia/facera/issues)
 
 ---
 
 ## License
 
-Facera is released under the [MIT License](../LICENSE).
+Facera is released under the [MIT License](https://github.com/jcagarcia/facera/blob/main/LICENSE).
 
 ---
 

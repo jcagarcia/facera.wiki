@@ -487,6 +487,6 @@ end
 
 ## Next Steps
 
-- [API Generation](API-Generation.md) - See how endpoints are generated
-- [Configuration](Configuration.md) - Authentication and paths
-- [Examples](Examples.md) - Complete working examples
+- [API Generation](https://github.com/jcagarcia/facera/wiki/API-Generation) - See how endpoints are generated
+- [Configuration](https://github.com/jcagarcia/facera/wiki/Configuration) - Authentication and paths
+- [Examples](https://github.com/jcagarcia/facera/wiki/Examples) - Complete working examples

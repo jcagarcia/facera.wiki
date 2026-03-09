@@ -524,6 +524,6 @@ end
 
 ## Next Steps
 
-- [Deployment](Deployment.md) - Deploy to production
-- [Architecture](Architecture.md) - Understand how it works
-- [Contributing](Contributing.md) - Contribute to Facera
+- [Deployment](https://github.com/jcagarcia/facera/wiki/Deployment) - Deploy to production
+- [Architecture](https://github.com/jcagarcia/facera/wiki/Architecture) - Understand how it works
+- [Contributing](https://github.com/jcagarcia/facera/wiki/Contributing) - Contribute to Facera

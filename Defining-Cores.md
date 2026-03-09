@@ -392,6 +392,6 @@ attribute :age_in_days, :integer
 
 ## Next Steps
 
-- [Defining Facets](Defining-Facets.md) - Create consumer-specific views
-- [API Generation](API-Generation.md) - See how endpoints are generated
-- [Examples](Examples.md) - Complete working examples
+- [Defining Facets](https://github.com/jcagarcia/facera/wiki/Defining-Facets) - Create consumer-specific views
+- [API Generation](https://github.com/jcagarcia/facera/wiki/API-Generation) - See how endpoints are generated
+- [Examples](https://github.com/jcagarcia/facera/wiki/Examples) - Complete working examples

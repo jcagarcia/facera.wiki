@@ -189,6 +189,6 @@ With Facera:
 
 ## Next Steps
 
-- [Defining Cores](Defining-Cores.md) - Learn how to define entities and capabilities
-- [Defining Facets](Defining-Facets.md) - Learn how to create consumer-specific views
-- [API Generation](API-Generation.md) - Understand how REST APIs are generated
+- [Defining Cores](https://github.com/jcagarcia/facera/wiki/Defining-Cores) - Learn how to define entities and capabilities
+- [Defining Facets](https://github.com/jcagarcia/facera/wiki/Defining-Facets) - Learn how to create consumer-specific views
+- [API Generation](https://github.com/jcagarcia/facera/wiki/API-Generation) - Understand how REST APIs are generated

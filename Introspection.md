@@ -536,6 +536,6 @@ puts "\n✓ Saved to openapi-external.json"
 
 ## Next Steps
 
-- [Examples](Examples.md) - Complete working examples
-- [Deployment](Deployment.md) - Production deployment guides
-- [Architecture](Architecture.md) - Design principles and internals
+- [Examples](https://github.com/jcagarcia/facera/wiki/Examples) - Complete working examples
+- [Deployment](https://github.com/jcagarcia/facera/wiki/Deployment) - Production deployment guides
+- [Architecture](https://github.com/jcagarcia/facera/wiki/Architecture) - Design principles and internals
