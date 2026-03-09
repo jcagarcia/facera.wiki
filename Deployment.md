@@ -117,7 +117,7 @@ EXPOSE 9292
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD curl -f http://localhost:9292/api/v1/health || exit 1
+  CMD curl -f http://localhost:9292/public/api/v1/health || exit 1
 
 # Run server
 CMD ["puma", "-C", "config/puma.rb"]
@@ -228,7 +228,7 @@ server {
   # Health check endpoint
   location /health {
     access_log off;
-    proxy_pass http://facera_app/api/v1/health;
+    proxy_pass http://facera_app/public/api/v1/health;
   }
 }
 ```
@@ -297,13 +297,13 @@ spec:
               key: redis-url
         livenessProbe:
           httpGet:
-            path: /api/v1/health
+            path: /public/api/v1/health
             port: 9292
           initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /api/v1/health
+            path: /public/api/v1/health
             port: 9292
           initialDelaySeconds: 5
           periodSeconds: 5
@@ -456,7 +456,7 @@ heroku ps:scale web=2
 ### Health Checks
 
 ```bash
-curl -f http://localhost:9292/api/v1/health
+curl -f http://localhost:9292/public/api/v1/health
 ```
 
 Response:

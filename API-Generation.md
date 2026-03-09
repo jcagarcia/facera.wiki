@@ -26,7 +26,7 @@ POST /{entities}
 
 **Example:**
 ```bash
-POST /api/v1/payments
+POST /public/api/v1/payments
 Content-Type: application/json
 
 {
@@ -55,7 +55,7 @@ GET /{entities}/:id
 
 **Example:**
 ```bash
-GET /api/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7
+GET /public/api/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 **Response:**
@@ -76,7 +76,7 @@ GET /{entities}?filter1=value1&filter2=value2
 
 **Example:**
 ```bash
-GET /api/v1/payments?merchant_id=550e8400&status=pending
+GET /public/api/v1/payments?merchant_id=550e8400&status=pending
 ```
 
 **Response:**
@@ -105,7 +105,7 @@ POST /{entities}/:id/{action_name}
 
 **Example:**
 ```bash
-POST /api/internal/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7/confirm
+POST /internal/api/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7/confirm
 Content-Type: application/json
 
 {
@@ -132,7 +132,7 @@ GET /health
 
 **Example:**
 ```bash
-GET /api/v1/health
+GET /public/api/v1/health
 ```
 
 **Response:**
@@ -153,17 +153,17 @@ Facera generates paths based on configuration:
 
 ```ruby
 Facera.configure do |config|
-  config.base_path = '/api'
   config.version = 'v1'
-  config.facet_path :external, '/v1'
-  config.facet_path :internal, '/internal/v1'
+  # Paths auto-derived:
+  #   external -> /external/api/v1
+  #   internal -> /internal/api/v1
 end
 ```
 
 **Results in:**
 ```
-/api/v1/payments                    (external)
-/api/internal/v1/payments           (internal)
+/external/api/v1/payments           (external)
+/internal/api/v1/payments           (internal)
 ```
 
 ---
@@ -183,8 +183,8 @@ end
 
 **Generated:**
 ```
-POST /api/v1/payments
-GET  /api/v1/payments/:id
+POST /external/api/v1/payments
+GET  /external/api/v1/payments/:id
 ```
 
 ### Internal Facet
@@ -200,12 +200,12 @@ end
 
 **Generated:**
 ```
-POST /api/internal/v1/payments
-GET  /api/internal/v1/payments/:id
-GET  /api/internal/v1/payments
-POST /api/internal/v1/payments/:id/confirm
-POST /api/internal/v1/payments/:id/cancel
-POST /api/internal/v1/payments/:id/refund
+POST /internal/api/v1/payments
+GET  /internal/api/v1/payments/:id
+GET  /internal/api/v1/payments
+POST /internal/api/v1/payments/:id/confirm
+POST /internal/api/v1/payments/:id/cancel
+POST /internal/api/v1/payments/:id/refund
 ```
 
 ---
@@ -354,7 +354,7 @@ end
 
 ```bash
 # Create payment
-curl -X POST http://localhost:9292/api/v1/payments \
+curl -X POST http://localhost:9292/external/api/v1/payments \
   -H 'Content-Type: application/json' \
   -d '{"amount": 100.0}'
 
@@ -366,7 +366,7 @@ curl -X POST http://localhost:9292/api/v1/payments \
 }
 
 # Get payment
-curl http://localhost:9292/api/v1/payments/7c9e6679-...
+curl http://localhost:9292/external/api/v1/payments/7c9e6679-...
 
 # Response
 {
@@ -376,7 +376,7 @@ curl http://localhost:9292/api/v1/payments/7c9e6679-...
 }
 
 # Try to confirm (not allowed in external facet)
-curl -X POST http://localhost:9292/api/v1/payments/7c9e6679-.../confirm
+curl -X POST http://localhost:9292/external/api/v1/payments/7c9e6679-.../confirm
 
 # Response
 {

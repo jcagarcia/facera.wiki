@@ -331,7 +331,7 @@ cd examples/server
 rackup -p 9292
 
 # Test endpoints
-curl http://localhost:9292/api/v1/health
+curl http://localhost:9292/public/api/v1/health
 ```
 
 ### Development Tools

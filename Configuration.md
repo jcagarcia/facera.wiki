@@ -8,7 +8,6 @@ Complete guide to configuring Facera for your application.
 
 ```ruby
 Facera.configure do |config|
-  config.base_path = '/api'
   config.version = 'v1'
 end
 ```
@@ -16,14 +15,6 @@ end
 ---
 
 ## Path Configuration
-
-### Base Path
-
-```ruby
-config.base_path = '/api'
-```
-
-All facets will be mounted under this path.
 
 ### Version
 
@@ -37,12 +28,12 @@ Default version for facets (unless overridden).
 
 Facera automatically derives facet group paths from the audience name. Facets sharing the same audience name across cores are merged into one API:
 
-| Audience name | Cores included    | Auto-derived path      | Resources served         |
-|---------------|-------------------|------------------------|--------------------------|
-| `public`    | payment + refund | `/api/public/v1`     | `/payments`, `/refunds`  |
-| `internal`  | payment + refund | `/api/internal/v1`       | `/payments`, `/refunds`  |
-| `support`     | payment only      | `/api/ops/v1`      | `/payments`              |
-| `claims`      | refund only       | `/api/ops/v1`       | `/refunds`               |
+| Audience name | Cores included    | Auto-derived path          | Resources served         |
+|---------------|-------------------|----------------------------|--------------------------|
+| `public`    | payment + refund | `/public/api/v1`       | `/payments`, `/refunds`  |
+| `internal`  | payment + refund | `/internal/api/v1`     | `/payments`, `/refunds`  |
+| `support`     | payment only      | `/support/api/v1`      | `/payments`              |
+| `claims`      | refund only       | `/claims/api/v1`       | `/refunds`               |
 
 No configuration needed for standard naming.
 
@@ -58,10 +49,10 @@ config.facet_path :partner, '/partners/v1'
 
 **Result:**
 ```
-/api/v2/public        (public — overridden)
-/api/internal/v2        (internal — overridden)
-/api/ops/v1         (support — auto-derived)
-/api/partners/v1        (partner — overridden)
+/public/api/v2       (public — overridden)
+/internal/api/v2     (internal — overridden)
+/ops/api/v1          (support — auto-derived)
+/partners/api/v1     (partner — overridden)
 ```
 
 ---
@@ -81,7 +72,7 @@ end
 
 **Usage:**
 ```bash
-curl -H 'Authorization: Bearer abc123' http://localhost:9292/api/public/v1/payments
+curl -H 'Authorization: Bearer abc123' http://localhost:9292/public/api/v1/payments
 ```
 
 ### API Key
@@ -152,9 +143,9 @@ config.introspection = false # Disable in production
 ```
 
 Controls:
-- `GET /api/facera/introspect`
-- `GET /api/facera/cores`
-- `GET /api/facera/facets`
+- `GET /facera/introspect`
+- `GET /facera/cores`
+- `GET /facera/facets`
 
 ### Dashboard
 
@@ -164,7 +155,7 @@ config.dashboard = false # Disable (default)
 ```
 
 Controls:
-- `GET /api/facera/ui` (coming soon)
+- `GET /facera/ui` (coming soon)
 
 ### Documentation Generation
 
@@ -174,8 +165,8 @@ config.generate_docs = false # Disable
 ```
 
 Controls:
-- `GET /api/facera/openapi`
-- `GET /api/facera/openapi/:facet`
+- `GET /facera/openapi`
+- `GET /facera/openapi/:facet`
 
 ---
 
@@ -185,14 +176,12 @@ Controls:
 # config/facera.rb
 Facera.configure do |config|
   # Base configuration
-  config.base_path = '/api'
   config.version = 'v1'
 
   # Paths are auto-derived from audience names — no config needed for defaults:
-  #   public   -> /api/public/v1  (payment + refund resources)
-  #   internal -> /api/internal/v1    (payment + refund resources)
-  #   ops      -> /api/ops/v1   (payment resource)
-  # (above audiences cover both cores)    (refund resource)
+  #   public   -> /public/api/v1   (payment + refund resources)
+  #   internal -> /internal/api/v1 (payment + refund resources)
+  #   ops      -> /ops/api/v1      (payment + refund resources)
 
   # Optional: override specific audience paths
   # config.facet_path :public, '/v2/checkout'
@@ -285,7 +274,6 @@ end
 
 ```ruby
 Facera.configure do |config|
-  config.base_path = '/api'
   config.version = 'v1'
 
   config.authenticate :external do |request|
@@ -328,11 +316,10 @@ run app
 
 ```ruby
 Facera.configure do |config|
-  config.base_path = '/api'
   config.version = 'v1'
 
-  config.facet_path :external, '/v1'
-  config.facet_path :internal, '/internal/v1'
+  config.facet_path :external, '/external/api/v1'
+  config.facet_path :internal, '/internal/api/v1'
 
   config.authenticate :external do |request|
     # Authentication logic

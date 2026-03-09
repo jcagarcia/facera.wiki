@@ -20,7 +20,7 @@ Facera provides powerful introspection capabilities:
 Get complete system introspection:
 
 ```bash
-GET /api/facera/introspect
+GET /facera/introspect
 ```
 
 **Response:**
@@ -37,7 +37,7 @@ GET /api/facera/introspect
 List all cores:
 
 ```bash
-GET /api/facera/cores
+GET /facera/cores
 ```
 
 **Response:**
@@ -80,7 +80,7 @@ GET /api/facera/cores
 Get specific core:
 
 ```bash
-GET /api/facera/cores/payment
+GET /facera/cores/payment
 ```
 
 ### Inspect Facets
@@ -88,7 +88,7 @@ GET /api/facera/cores/payment
 List all facets:
 
 ```bash
-GET /api/facera/facets
+GET /facera/facets
 ```
 
 **Response:**
@@ -110,7 +110,7 @@ GET /api/facera/facets
 Get specific facet:
 
 ```bash
-GET /api/facera/facets/external
+GET /facera/facets/external
 ```
 
 ### Mounted Configuration
@@ -118,18 +118,18 @@ GET /api/facera/facets/external
 See what's actually mounted:
 
 ```bash
-GET /api/facera/mounted
+GET /facera/mounted
 ```
 
 **Response:**
 ```json
 {
   "external": {
-    "path": "/api/v1",
+    "path": "/external/api/v1",
     "endpoints": 4
   },
   "internal": {
-    "path": "/api/internal/v1",
+    "path": "/internal/api/v1",
     "endpoints": 8
   }
 }
@@ -144,7 +144,7 @@ GET /api/facera/mounted
 Get OpenAPI specs for all facets:
 
 ```bash
-GET /api/facera/openapi
+GET /facera/openapi
 ```
 
 **Response:**
@@ -168,7 +168,7 @@ GET /api/facera/openapi
 Get OpenAPI spec for one facet:
 
 ```bash
-GET /api/facera/openapi/external
+GET /facera/openapi/external
 ```
 
 **Response:**
@@ -185,7 +185,7 @@ GET /api/facera/openapi/external
   },
   "servers": [
     {
-      "url": "/api/v1",
+      "url": "/external/api/v1",
       "description": "External API"
     }
   ],
@@ -357,7 +357,7 @@ end
 Generate OpenAPI specs and import into documentation tools:
 
 ```bash
-curl http://localhost:9292/api/facera/openapi/external > openapi.json
+curl http://localhost:9292/facera/openapi/external > openapi.json
 ```
 
 Import into:
@@ -428,13 +428,13 @@ Let consumers explore your API:
 
 ```bash
 # What facets are available?
-curl http://localhost:9292/api/facera/facets
+curl http://localhost:9292/facera/facets
 
 # What can I do with payments?
-curl http://localhost:9292/api/facera/cores/payment
+curl http://localhost:9292/facera/cores/payment
 
 # Show me the complete API spec
-curl http://localhost:9292/api/facera/openapi/external
+curl http://localhost:9292/facera/openapi/external
 ```
 
 ---
@@ -464,10 +464,10 @@ config.introspection_path = '/meta'
 
 Results in:
 ```
-GET /api/meta/introspect
-GET /api/meta/cores
-GET /api/meta/facets
-GET /api/meta/openapi
+GET /meta/introspect
+GET /meta/cores
+GET /meta/facets
+GET /meta/openapi
 ```
 
 ---

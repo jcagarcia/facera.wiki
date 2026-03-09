@@ -160,7 +160,6 @@ require_relative '../lib/facera'
 
 # Configure
 Facera.configure do |config|
-  config.base_path = '/api'
   config.version = 'v1'
 end
 
@@ -492,13 +491,11 @@ No path configuration required — paths are auto-derived:
 
 ```ruby
 Facera.configure do |config|
-  config.base_path = '/api'
   config.version = 'v1'
   # Paths are auto-derived from audience names:
-  #   public   -> /api/public/v1    (serves /payments + /refunds)
-  #   internal -> /api/internal/v1  (serves /payments + /refunds)
-  #   ops      -> /api/ops/v1       (serves /payments + /refunds)
-  
+  #   public   -> /public/api/v1    (serves /payments + /refunds)
+  #   internal -> /internal/api/v1  (serves /payments + /refunds)
+  #   ops      -> /ops/api/v1       (serves /payments + /refunds)
 
   config.introspection = true
   config.dashboard = true
@@ -561,13 +558,12 @@ You'll see:
   Facets: 6 (4 audiences)
 
 🚀 Mounting facets:
-  ✓ public      → /api/public/v1               (6 endpoints, cores: payment, refund)
-  ✓ internal    → /api/internal/v1             (11 endpoints, cores: payment, refund)
-  ✓ ops         → /api/ops/v1                  (10 endpoints, cores: payment, refund)
-  
+  ✓ public      → /public/api/v1               (6 endpoints, cores: payment, refund)
+  ✓ internal    → /internal/api/v1             (11 endpoints, cores: payment, refund)
+  ✓ ops         → /ops/api/v1                  (10 endpoints, cores: payment, refund)
 
 📚 Introspection API:
-  ✓ Mounted at /api/facera
+  ✓ Mounted at /facera
 
 🎨 Dashboard:
   ✓ Mounted at /facera
@@ -581,14 +577,14 @@ You'll see:
 
 **Health checks:**
 ```bash
-curl http://localhost:9292/api/public/v1/health
-curl http://localhost:9292/api/internal/v1/health
-curl http://localhost:9292/api/ops/v1/health
+curl http://localhost:9292/public/api/v1/health
+curl http://localhost:9292/internal/api/v1/health
+curl http://localhost:9292/ops/api/v1/health
 ```
 
 **Create payment (public API — customer-facing):**
 ```bash
-curl -X POST http://localhost:9292/api/public/v1/payments \
+curl -X POST http://localhost:9292/public/api/v1/payments \
   -H 'Content-Type: application/json' \
   -d '{
     "amount": 100.0,
@@ -611,17 +607,17 @@ curl -X POST http://localhost:9292/api/public/v1/payments \
 
 **Get payment (internal API — shows all fields + computed):**
 ```bash
-curl http://localhost:9292/api/internal/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7
+curl http://localhost:9292/internal/api/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 **Confirm payment (internal only):**
 ```bash
-curl -X POST http://localhost:9292/api/internal/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7/confirm
+curl -X POST http://localhost:9292/internal/api/v1/payments/7c9e6679-7425-40de-944b-e07fc1f90ae7/confirm
 ```
 
 **Request a refund (public API — customer-facing):**
 ```bash
-curl -X POST http://localhost:9292/api/public/v1/refunds \
+curl -X POST http://localhost:9292/public/api/v1/refunds \
   -H 'Content-Type: application/json' \
   -d '{
     "payment_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -634,7 +630,7 @@ curl -X POST http://localhost:9292/api/public/v1/refunds \
 
 **Approve refund (claims team only):**
 ```bash
-curl -X POST http://localhost:9292/api/ops/v1/refunds/REFUND_ID/approve
+curl -X POST http://localhost:9292/ops/api/v1/refunds/REFUND_ID/approve
 ```
 
 **Dashboard:**
@@ -644,10 +640,10 @@ open http://localhost:9292/facera
 
 **Introspection:**
 ```bash
-curl http://localhost:9292/api/facera/introspect | jq .
-curl http://localhost:9292/api/facera/cores | jq .
-curl http://localhost:9292/api/facera/facets | jq .
-curl http://localhost:9292/api/facera/openapi/public | jq .
+curl http://localhost:9292/facera/introspect | jq .
+curl http://localhost:9292/facera/cores | jq .
+curl http://localhost:9292/facera/facets | jq .
+curl http://localhost:9292/facera/openapi/public | jq .
 ```
 
 ---
@@ -667,9 +663,9 @@ RSpec.describe "Public Facet" do
     PaymentAPI::Application.build
   end
 
-  describe "POST /api/public/v1/payments" do
+  describe "POST /public/api/v1/payments" do
     it "creates a payment" do
-      post '/api/public/v1/payments', {
+      post '/public/api/v1/payments', {
         amount: 100.0,
         currency: 'USD',
         merchant_id: '550e8400-e29b-41d4-a716-446655440000',
@@ -683,7 +679,7 @@ RSpec.describe "Public Facet" do
     end
 
     it "validates amount is positive" do
-      post '/api/public/v1/payments', {
+      post '/public/api/v1/payments', {
         amount: -100.0,
         currency: 'USD',
         merchant_id: '550e8400-e29b-41d4-a716-446655440000',
@@ -694,14 +690,14 @@ RSpec.describe "Public Facet" do
     end
   end
 
-  describe "GET /api/public/v1/payments/:id" do
+  describe "GET /public/api/v1/payments/:id" do
     it "returns payment with limited fields" do
       # Create payment first
-      post '/api/public/v1/payments', {...}.to_json
+      post '/public/api/v1/payments', {...}.to_json
 
       id = JSON.parse(last_response.body)['id']
 
-      get "/api/public/v1/payments/#{id}"
+      get "/public/api/v1/payments/#{id}"
 
       expect(last_response.status).to eq(200)
       json = JSON.parse(last_response.body)
@@ -710,12 +706,12 @@ RSpec.describe "Public Facet" do
     end
   end
 
-  describe "POST /api/public/v1/payments/:id/confirm" do
+  describe "POST /public/api/v1/payments/:id/confirm" do
     it "is not available in public facet" do
-      post '/api/public/v1/payments', {...}.to_json
+      post '/public/api/v1/payments', {...}.to_json
       id = JSON.parse(last_response.body)['id']
 
-      post "/api/public/v1/payments/#{id}/confirm"
+      post "/public/api/v1/payments/#{id}/confirm"
 
       expect(last_response.status).to eq(404)
     end

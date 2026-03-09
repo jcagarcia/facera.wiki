@@ -76,13 +76,13 @@ All facets share core logic:
 ┌─────────────────────────────────────────────────────────────┐
 │                    Generated REST APIs                       │
 ├─────────────────────────────────────────────────────────────┤
-│  /api/checkout/v1/payments     - payment_checkout           │
-│  /api/ledger/v1/payments       - payment_ledger           │
-│  /api/support/v1/payments      - payment_support           │
-│  /api/checkout/v1/refunds      - refund_checkout            │
-│  /api/ledger/v1/refunds        - refund_ledger            │
-│  /api/claims/v1/refunds        - refund_claims            │
-│  /api/facera               - Introspection                  │
+│  /checkout/api/v1/payments     - payment_checkout           │
+│  /ledger/api/v1/payments       - payment_ledger             │
+│  /support/api/v1/payments      - payment_support            │
+│  /checkout/api/v1/refunds      - refund_checkout            │
+│  /ledger/api/v1/refunds        - refund_ledger              │
+│  /claims/api/v1/refunds        - refund_claims              │
+│  /facera                   - Introspection                  │
 │  /facera                   - Dashboard (optional)           │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -301,7 +301,7 @@ Response Serialization
 ### 3. Example Flow
 
 ```
-POST /api/v1/payments
+POST /external/api/v1/payments
   ↓
 ExternalAPI (Grape)
   ↓
@@ -353,7 +353,7 @@ POST /payments
 
 ```ruby
 # Request
-POST /api/v1/payments
+POST /external/api/v1/payments
 {
   "amount": 100.0,
   "currency": "USD"
@@ -480,7 +480,7 @@ RSpec.describe "External API" do
   end
 
   it "creates payment" do
-    post '/api/v1/payments', {...}.to_json
+    post '/public/api/v1/payments', {...}.to_json
     expect(last_response.status).to eq(201)
   end
 end
